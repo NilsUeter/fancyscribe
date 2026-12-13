@@ -10,6 +10,8 @@ import { Roster as Roster10th } from "./10th/Roster";
 import { useLocalStorage } from "./helpers/useLocalStorage";
 import { parseJSON, stringifyJSON } from "./helpers/json";
 import { Create40kRoster11th } from "./roster40k-11th";
+import { CreateMarcherRoster, MARCHER_GAME_SYSTEM } from "./marcher";
+import { Roster as RosterMarcher } from "./marcher/Roster";
 
 const throttle = (func, limit) => {
 	let lastFunc;
@@ -117,6 +119,10 @@ function App() {
 			setRoster(roster);
 			setEdition(11);
 			setError("");
+		} else if (roster.gameType == MARCHER_GAME_SYSTEM) {
+			setRoster(roster);
+			setEdition("marcher");
+			setError("");
 		}
 		posthog?.capture?.("user_loaded_roster_from_localstorage", {
 			roster_faction: roster.forces[0].catalog,
@@ -175,6 +181,13 @@ function App() {
 			if (roster && roster.forces.length > 0) {
 				setRoster(roster);
 				setEdition(11);
+				setError("");
+			}
+		} else if (gameType == MARCHER_GAME_SYSTEM) {
+			roster = CreateMarcherRoster(doc, gameType);
+			if (roster && roster.forces.length > 0) {
+				setRoster(roster);
+				setEdition("marcher");
 				setError("");
 			}
 		} else {
@@ -449,6 +462,9 @@ function App() {
 					{error}
 				</div>
 				{edition === 9 && <Roster roster={roster} onePerPage={onePerPage} />}
+				{edition === "marcher" && (
+					<RosterMarcher roster={roster} onePerPage={onePerPage} />
+				)}
 				{(edition === 10 || edition === 11) && (
 					<Roster10th
 						roster={roster}
